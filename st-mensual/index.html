@@ -986,7 +986,7 @@ function capMenu(){ const nav=$('#nav'); if(!nav||nav.querySelector('.plfcap-nav
 <script>(function(){const S=JSON.parse(document.getElementById('sec').textContent),b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 const lock=document.getElementById('lock'),msg=document.getElementById('lockmsg'),inp=document.getElementById('lockp');
 let CC=null;async function datos(){if(CC)return CC;const r=await Promise.all(['d0.txt','d1.txt'].map(f=>fetch(f,{cache:'no-store'}).then(x=>{if(!x.ok)throw 0;return x.text()})));CC=r.join('').trim();return CC}
-async function abrir(cl){S.c=await datos();const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(cl),'PBKDF2',false,['deriveKey']);
+async function abrir(cl){cl=String(cl).trim().toUpperCase();S.c=await datos();const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(cl),'PBKDF2',false,['deriveKey']);
  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(S.s),iterations:S.n,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
  const pl=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(S.i)},key,b64(S.c));
  const o=JSON.parse(await new Response(new Blob([pl]).stream().pipeThrough(new DecompressionStream('gzip'))).text());

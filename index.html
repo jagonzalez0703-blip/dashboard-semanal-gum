@@ -349,18 +349,18 @@ function nice(max) { if (max <= 0) return 1; const e = Math.pow(10, Math.floor(M
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; }
 function ejeY(max, h, top, n=5) { const step = nice(max / n); const ticks = [0]; while (ticks[ticks.length - 1] < max && ticks.length < 12) ticks.push(ticks[ticks.length - 1] + step); return ticks; }
 const fEje = v => v >= 1e9 ? fmt1.format(v/1e9) + ' MM' : v >= 1e6 ? fmtN.format(v/1e6) + ' M' : fmtN.format(v);
-function barras(el, items, {alto=300, etiquetaCada=1, rotar=false, valores=false, ref=null} = {}) {
+function barras(el, items, {alto=300, etiquetaCada=1, rotar=false, valores=false, ref=null, completo=false} = {}) {
   const W0 = Math.max(el.clientWidth || 900, 320), H = alto, ml = 54, mr = 8, mt = ref ? 34 : 12, mb = rotar ? 54 : 34;
-  const max = Math.max(1, ...items.map(d => d.v || 0)); const top = valores ? max / Math.max(0.6, 1 - 40 / (H - mt - mb)) : max * 1.06; const st0 = nice(top / 5); const ticks = []; for (let t = 0; t <= top * 1.0001; t += st0) ticks.push(t);
+  const max = Math.max(1, ...items.map(d => d.v || 0)); const espV = completo ? 18 + 8 * fmtN.format(Math.round(max)).length : 40; const top = valores ? max / Math.max(0.45, 1 - espV / (H - mt - mb)) : max * 1.06; const st0 = nice(top / 5); const ticks = []; for (let t = 0; t <= top * 1.0001; t += st0) ticks.push(t);
   const gid = 'g' + Math.random().toString(36).slice(2, 7); const gcol = []; const gref = c => { let j = gcol.indexOf(c); if (j < 0) { j = gcol.length; gcol.push(c); } return `url(#${gid}${j})`; };
   const pw = W0 - ml - mr, ph = H - mt - mb, bw = pw / items.length, gap = Math.min(2, bw * 0.15);
   let s = `<svg viewBox="0 0 ${W0} ${H}" role="img">`;
   ticks.forEach(t => { const y = mt + ph - t / top * ph; s += `<line x1="${ml}" x2="${W0 - mr}" y1="${y}" y2="${y}" stroke="#E3ECE7" stroke-dasharray="3 4"/><text x="${ml - 6}" y="${y + 4}" text-anchor="end">${fEje(t)}</text>`; });
   items.forEach((d, i) => { const h = Math.max(0, (d.v || 0) / top * ph), x = ml + i * bw + gap / 2, y = mt + ph - h, w = Math.max(1, bw - gap), r = Math.min(4, w / 2, h);
     s += `<path data-i="${i}" fill="${gref(d.c)}" d="M${x},${mt + ph} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${mt + ph} Z"/>`;
-    if (valores && d.v) { const tv = fmt1.format(d.v / 1e6), cx = x + w / 2;
-      s += w >= 26 ? `<text class="vbar" x="${cx}" y="${y - 4}" text-anchor="middle"${d.marca ? ' style="font-weight:800"' : ''}>${tv}</text>`
-        : `<text class="vbar" transform="translate(${cx + 3.3},${y - 4}) rotate(-90)" text-anchor="start"${d.marca ? ' style="font-weight:800"' : ''}>${tv}</text>`; }
+    if (valores && d.v) { const tv = completo ? fmtN.format(Math.round(d.v)) : fmt1.format(d.v / 1e6), cx = x + w / 2, fs = completo ? ';font-size:12px;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round' : '';
+      s += w >= (completo ? 84 : 26) ? `<text class="vbar" x="${cx}" y="${y - 4}" text-anchor="middle" style="${d.marca ? 'font-weight:800' : ''}${fs}">${tv}</text>`
+        : `<text class="vbar" transform="translate(${cx + (completo ? 4.2 : 3.3)},${y - 4}) rotate(-90)" text-anchor="start" style="${d.marca ? 'font-weight:800' : ''}${fs}">${tv}</text>`; }
     const cerca = items.some((o, j) => o.marca && j !== i && Math.abs(j - i) < etiquetaCada);
     if ((i % etiquetaCada === 0 && !cerca) || d.marca) { const lx = x + w / 2;
       s += rotar ? `<text x="${lx}" y="${mt + ph + 10}" transform="rotate(-55 ${lx} ${mt + ph + 10})" text-anchor="end" ${d.marca ? 'style="font-weight:700;fill:#1c1917"' : ''}>${esc(d.l)}</text>`
@@ -436,9 +436,9 @@ function graficaTendencia(el, tot, alto, rg = ST.rango) {
     return {l: `${w[1]}-${String(w[0]).slice(2)}`, v: tot[i], c, marca,
       tip: `<b>Semana ${w[1]} de ${w[0]}</b><br>${w[2]} al ${w[3]}<br>Rotación: <b>${f$(tot[i])}</b>`}; });
   const cy = idx.filter(i => P.wks[i][0] === Y), avg = cy.length ? cy.reduce((a, i) => a + tot[i], 0) / cy.length : 0;
-  barras(el, items, {alto, etiquetaCada: idx.length > 60 ? 4 : idx.length > 30 ? 2 : 1, rotar: idx.length > 30, valores: true, ref: {v: avg, t: 'Promedio semanal ' + Y}});
+  barras(el, items, {alto, etiquetaCada: idx.length > 60 ? 4 : idx.length > 30 ? 2 : 1, rotar: idx.length > 30, valores: true, completo: true, ref: {v: avg, t: 'Promedio semanal ' + Y}});
 }
-const leyendaTend = `<div class="leyenda"><span><i style="background:var(--vino2)"></i>Semana que terminó y misma semana año anterior</span><span><i style="background:var(--naranja)"></i>Tres semanas anteriores</span><span><i style="background:var(--azul)"></i>Demás semanas</span><span>Valores en millones de pesos</span></div>`;
+const leyendaTend = `<div class="leyenda"><span><i style="background:var(--vino2)"></i>Semana que terminó y misma semana año anterior</span><span><i style="background:var(--naranja)"></i>Tres semanas anteriores</span><span><i style="background:var(--azul)"></i>Demás semanas</span><span>Etiquetas en pesos · eje en millones</span></div>`;
 
 // ---------------------------------------------------------------- barra de cadenas
 // ---------------------------------------------------------------- FILTROS CRUZADOS (tipo Power BI)
@@ -698,7 +698,7 @@ function vCalor() {
     if (p === null) return `<td class="cm"></td>`; const al = Math.min(1, Math.abs(p) / 0.4) * 0.85;
     return `<td style="background:${p > 0 ? `rgba(0,146,87,${al.toFixed(2)})` : `rgba(230,90,70,${al.toFixed(2)})`};color:${al > 0.55 ? '#fff' : 'inherit'}" title="${f$(v)} vs ${f$(b)}">${fP(p)}</td>`; };
   const bt = (attr, arr, cur) => arr.map(([v, t]) => `<button class="${cur === v ? 'on' : ''}" ${attr}="${v}">${t}</button>`).join('');
-  el.innerHTML = `<h2>Mapa de calor por semana</h2><p class="nota">Detecta de un vistazo dónde sube o cae la rotación. Respeta los filtros de arriba; clic en una fila para filtrar todo el tablero. Valores en millones de pesos.</p>
+  el.innerHTML = `<h2>Mapa de calor por semana</h2><p class="nota">Detecta de un vistazo dónde sube o cae la rotación. Respeta los filtros de arriba; clic en una fila para filtrar todo el tablero. Etiquetas en pesos · eje en millones.</p>
   <div class="barra-tabla"><span class="rango" style="float:none">${bt('data-hd', Object.keys(DD).map(k => [k, DD[k][0]]), SC.dim)}</span></div>
   <div class="barra-tabla"><span class="rango" style="float:none">${bt('data-hm', [['val', 'Rotación ($ M)'], ['ant', '% vs semana anterior'], ['ly', '% vs misma semana ' + (Y - 1)]], SC.med)}</span>
     <span class="rango" style="float:none">${bt('data-hn', [['8', '8 sem'], ['13', '13 sem'], ['26', '26 sem'], ['anio', 'Año ' + Y]], SC.n)}</span></div>

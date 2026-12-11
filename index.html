@@ -897,7 +897,7 @@ function vResumen() {
     <div class="card kpi"><div class="t">Proyección cierre ${esc(P.mesNombre.toLowerCase())}</div><div class="v">${fC(ms.proyMes)}</div><div class="d">${deltaHTML(ms.cMes, 'vs cierre ' + P.mesCierreCorto)}</div></div>
     <div class="card kpi"><div class="t">Inventario en cadenas</div><div class="v">${fC(ms.invV)}</div><div class="d">${ms.dias ? `<b>${fmtN.format(ms.dias)}</b> días · <b>${fMes(ms.dias)}</b> meses de inventario` : ''}</div></div>
   </div>
-  <div class="grid g21" style="margin-top:14px">
+  <div class="grid" style="margin-top:14px;grid-template-columns:1fr">
     <div class="card"><h3>Tendencia rotación total por semana ${selRango()}</h3>${leyendaTend}<div class="chart" id="r-tend"></div></div>
     <div class="card"><h3>Lo que hay que saber de la semana</h3><ul class="resumen-txt">${txt.map(t => `<li>${t}</li>`).join('')}</ul></div>
   </div>
@@ -911,7 +911,7 @@ function vResumen() {
     <div class="card"><h3>Top 5 puntos de venta que crecen <span class="nota">· semana ${W} vs promedio 3 semanas</span></h3><div class="mov">${listaMov(top(mv, false), '#16a34a')}</div>
       <h3 style="margin-top:16px">Top 5 puntos de venta que caen</h3><div class="mov">${listaMov(top(mv, true), '#dc2626')}</div></div>
   </div>`;
-  graficaTendencia($('#r-tend'), tot, 440); el.insertAdjacentHTML('beforeend', '<div class="card" style="margin-top:14px" id="r-comp"></div>'); pintarComp(); bindClics(el); bindRango(el); bindDrill(el);
+  graficaTendencia($('#r-tend'), tot, 620); el.insertAdjacentHTML('beforeend', '<div class="card" style="margin-top:14px" id="r-comp"></div>'); pintarComp(); bindClics(el); bindRango(el); bindDrill(el);
 }
 
 // ---------------------------------------------------------------- VISTA 2: CONSOLIDADO (igual al Excel)
